@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<!-- 宣告呢份係 HTML5 網頁文件，語言設定為香港繁體中文 -->
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+  <!-- 設定網頁編碼為 UTF-8，確保中文字同 Emoji 唔會變亂碼 -->
+  <meta charset="UTF-8" />
+  <!-- 設定手機同電腦螢幕自適應縮放比例 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 網頁分頁標題 -->
+  <title>✨ 特別空間 — 聖誕交換禮物 Party 🎄</title>
+  <!-- 引入 Tailwind CSS 框架，方便快速排版同配色 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 預先連線 Google Fonts 加快字體載入速度 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 引入圓體同黑體中文字型，增加節日溫馨感 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- 引入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- 自訂 Tailwind 主題顏色同動畫設定（承襲 Home Page 亮色系聖誕配色） -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#fffdf9',
+              100: '#fef7ec',
+              200: '#fcecd2',
+            },
+            pine: {
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#0f3d22',
+            },
+            berry: {
+              500: '#e11d48',
+              600: '#be123c',
+              700: '#9f1239',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            },
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'wiggle': 'wiggle 1.2s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2.8s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-4deg)' },
+              '50%': { transform: 'rotate(4deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(225, 29, 72, 0.25)' },
+              '50%': { boxShadow: '0 0 28px 6px rgba(234, 179, 8, 0.35)' },
+            },
+          }
+        }
+      }
+    };
+  </script>
+  <!-- 圖片載入失敗時嘅佔位函式 -->
+  <script>
+    window.imgPlaceholder = function (img, text) {
+      img.onerror = null;
+      var label = text || '（圖片待補）';
+      label = String(label).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+          '<rect width="800" height="600" fill="#fef7ec"/>' +
+          '<rect x="20" y="20" width="760" height="560" fill="none" stroke="#fcd34d" stroke-width="4" stroke-dasharray="14 10"/>' +
+          '<text x="400" y="280" font-size="34" fill="#be123c" font-family="sans-serif" font-weight="bold" text-anchor="middle">🎄</text>' +
+          '<text x="400" y="335" font-size="24" fill="#be123c" font-family="sans-serif" font-weight="bold" text-anchor="middle">' + label + '</text>' +
+          '<text x="400" y="378" font-size="15" fill="#166534" font-family="sans-serif" text-anchor="middle">請將相應圖片放入 ./Image/ 資料夾</text>' +
+        '</svg>';
+      img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    };
+  </script>
+  <!-- 自訂 CSS 樣式區 -->
+  <style>
+    body {
+      background: linear-gradient(180deg, #fffdf9 0%, #fef6ea 45%, #fff9f2 100%);
+      color: #14532d;
+      overflow-x: hidden;
+    }
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .light-strand {
+      display: flex;
+      justify-content: space-around;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      overflow: hidden;
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      pointer-events: none;
+    }
+    .light-bulb {
+      position: relative;
+      width: 12px;
+      height: 22px;
+      border-radius: 50%;
+      margin: 8px 6px 0;
+      animation-fill-mode: both;
+      animation-iteration-count: infinite;
+      animation-name: flash-1;
+      animation-duration: 1.8s;
+    }
+    .light-bulb:nth-child(2n+1) {
+      background: #e11d48;
+      box-shadow: 0 4px 14px 2px rgba(225, 29, 72, 0.55);
+      animation-duration: 1.4s;
+    }
+    .light-bulb:nth-child(4n+2) {
+      background: #eab308;
+      box-shadow: 0 4px 14px 2px rgba(234, 179, 8, 0.6);
+      animation-name: flash-2;
+      animation-duration: 1.1s;
+    }
+    .light-bulb:nth-child(3n+3) {
+      background: #16a34a;
+      box-shadow: 0 4px 14px 2px rgba(22, 163, 74, 0.55);
+      animation-name: flash-3;
+      animation-duration: 2.1s;
+    }
+    .light-bulb::before {
+      content: "";
+      position: absolute;
+      background: #334155;
+      width: 8px;
+      height: 6px;
+      border-radius: 3px;
+      top: -4px;
+      left: 2px;
+    }
+    @keyframes flash-1 {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    @keyframes flash-2 {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    @keyframes flash-3 {
+      0%, 100% { opacity: 0.95; }
+      40% { opacity: 0.35; }
+    }
+    .festive-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid #fde68a;
+      box-shadow: 0 12px 30px -8px rgba(180, 83, 9, 0.12);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fef7ec;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #f59e0b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #be123c;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-berry-500 selection:text-white">
+  <!-- 飄雪背景畫布 -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 左上角返回主頁按鈕 -->
+  <a href="BCC_聖誕交換禮物_Home_Page.html" title="返回聖誕交換禮物主頁"
+     class="fixed top-4 left-4 z-50 group flex items-center gap-2 bg-white/95 hover:bg-pine-700 text-pine-900 hover:text-white px-4 py-2.5 rounded-full border-2 border-pine-600 shadow-xl transition-all duration-300 transform hover:scale-105 text-xs sm:text-sm font-black">
+    <i class="fa-solid fa-arrow-left group-hover:-translate-x-0.5 transition"></i>
+    <span>返回主頁</span>
+  </a>
+
+  <!-- 右上角特別空間徽章 -->
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-2.5 bg-white/95 text-pine-900 px-4 py-2.5 rounded-full border-2 border-berry-500 shadow-xl">
+    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-berry-600 via-gold-400 to-pine-600 flex items-center justify-center text-white text-base shadow-inner">
+      ✨
+    </div>
+    <div class="text-left leading-tight pr-1">
+      <div class="text-[11px] font-black tracking-wider text-berry-600">BCC SPECIAL</div>
+      <div class="text-[11px] font-bold text-pine-800">Logo 特別空間</div>
+    </div>
+  </div>
+
+  <!-- 頂部閃爍聖誕燈飾串 -->
+  <ul class="light-strand" aria-hidden="true">
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb hidden sm:block"></li><li class="light-bulb hidden sm:block"></li>
+    <li class="light-bulb hidden md:block"></li><li class="light-bulb hidden md:block"></li>
+  </ul>
+
+  <!-- 右下角懸浮快捷控制列 -->
+  <div class="fixed bottom-4 right-4 z-50 flex flex-col sm:flex-row gap-2">
+    <button id="toggle-music-btn" onclick="toggleJingleMusic()"
+      class="flex items-center gap-2 px-4 py-3 rounded-full bg-berry-600 hover:bg-berry-500 text-white font-bold shadow-lg border-2 border-white transition transform active:scale-95 text-sm">
+      <i id="music-icon" class="fa-solid fa-volume-xmark"></i>
+      <span id="music-label">播聖誕歌 🎵</span>
+    </button>
+    <button id="toggle-snow-btn" onclick="toggleSnow()"
+      class="flex items-center gap-2 px-4 py-3 rounded-full bg-white hover:bg-cream-100 text-pine-800 font-bold shadow-lg border-2 border-pine-600 transition transform active:scale-95 text-sm">
+      <i class="fa-regular fa-snowflake text-sky-500"></i>
+      <span id="snow-label">停雪</span>
+    </button>
+    <a href="BCC_聖誕交換禮物_Home_Page.html#lucky-draw"
+      class="flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-gold-400 hover:bg-gold-300 text-pine-900 font-black shadow-lg border-2 border-amber-500 transition transform active:scale-95 text-sm">
+      <span>去抽籤 🎡</span>
+    </a>
+  </div>
+
+  <!-- 彈出式提示訊息框 -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div class="bg-white border-2 border-berry-500 text-pine-900 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+      <span id="toast-emoji" class="text-2xl">🎄</span>
+      <p id="toast-message" class="text-sm sm:text-base font-bold leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- 圖片燈箱放大檢視 Modal -->
+  <div id="lightbox-modal" onclick="closeLightbox(event)"
+       class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full bg-white rounded-3xl p-4 sm:p-6 border-4 border-amber-300 shadow-2xl" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" aria-label="關閉預覽"
+        class="absolute top-3 right-3 w-10 h-10 rounded-full bg-berry-600 hover:bg-berry-500 text-white font-black flex items-center justify-center shadow-lg transition">
+        ✕
+      </button>
+      <img id="lightbox-img" src="" alt="放大預覽" class="w-full max-h-[75vh] object-contain rounded-2xl mx-auto bg-cream-50" />
+      <p id="lightbox-caption" class="text-center font-black text-pine-900 mt-3 text-base sm:text-lg"></p>
+    </div>
+  </div>
+
+  <!-- ==================== 頂部主視覺區 (HERO SECTION) ==================== -->
+  <header class="relative pt-14 pb-12 sm:pt-20 sm:pb-16 px-4 overflow-hidden">
+    <div class="absolute inset-0 z-0">
+      <img
+        src="./Image/hero-bg.jpg"
+        onerror="imgPlaceholder(this, '（主視覺背景圖）')"
+        alt="BCC 特別空間背景"
+        class="w-full h-full object-cover opacity-15 scale-105"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-cream-50/80 via-cream-100/85 to-cream-50"></div>
+    </div>
+
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-berry-600 text-white text-xs sm:text-sm font-bold mb-5 shadow-md animate-bounce">
+        <span>✨ 特別空間・限定展區</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-pine-900 leading-tight mb-4">
+        🎄 特別空間 ✨
+      </h1>
+
+      <div class="inline-block px-6 py-2 rounded-2xl bg-amber-100 border-2 border-amber-400 mb-6 shadow-sm">
+        <p class="text-lg sm:text-2xl font-black text-berry-600 tracking-wide">
+          專屬徽章展示 × 大合照專區
+        </p>
+      </div>
+
+      <p class="max-w-2xl mx-auto text-base sm:text-lg text-pine-800 font-bold leading-relaxed">
+        歡迎來到聖誕交換禮物 Party 特別空間！呢度集合咗我哋嘅 <span class="text-berry-600 font-black">Logo</span> 同埋 <span class="text-pine-700 font-black">大合照</span> 嘅專屬展示位置，一齊感受今次聖誕派對嘅滿滿儀式感！🎁
+      </p>
+    </div>
+  </header>
+
+  <!-- ==================== 網頁主要內容區塊 ==================== -->
+  <main class="max-w-6xl mx-auto px-4 space-y-14 sm:space-y-20 pb-24">
+
+    <!-- ==================== 第一部分：BCC Logo 專屬展示區 ==================== -->
+    <section id="bcc-logo-section" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">OFFICIAL EMBLEM</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">🏷️ Logo 專屬展示</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2">
+          點擊 Logo 圖片可以放大檢視，亦可以撳掣切換「聖誕光環」特效！
+        </p>
+      </div>
+
+      <div class="festive-card rounded-3xl p-6 sm:p-10 border-2 border-amber-400 max-w-4xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <!-- Logo 圖片位置 -->
+          <div class="md:col-span-5 flex flex-col items-center">
+            <div id="logo-frame"
+                 onclick="openLightbox(document.getElementById('bcc-logo-img').src, 'BCC 官方 Logo')"
+                 title="點擊放大 Logo"
+                 class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-cream-50 border-4 border-amber-300 shadow-xl flex items-center justify-center p-4 cursor-pointer overflow-hidden transition duration-300 hover:scale-105 animate-float">
+              <!-- 請將 Logo 圖片放於 ./Image/bcc-logo.png（若未放會自動顯示佔位圖） -->
+              <img
+                id="bcc-logo-img"
+                src="./Image/bcc-logo.png"
+                onerror="imgPlaceholder(this, '（Logo 圖片）')"
+                alt="BCC Logo 圖片"
+                class="w-full h-full object-contain"
+              />
+            </div>
+            <span class="mt-3 text-xs font-bold text-pine-700">
+              💡 檔案路徑：<code>./Image/logo.png</code>
+            </span>
+          </div>
+
+          <!-- Logo 說明與互動按鈕 -->
+          <div class="md:col-span-7 space-y-4 text-center md:text-left">
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-berry-700 border border-rose-300 text-xs font-black">
+              🎄 PARTY IDENTITY
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-black text-pine-900">
+              聖誕派對標誌
+            </h3>
+            <p class="text-sm sm:text-base text-pine-800 font-medium leading-relaxed">
+              代表今次「一好一壞」聖誕交換禮物大作戰嘅專屬標誌。無論係整貼紙、派對 Banner 定係打卡道具，呢個 Logo 都係全場焦點！(由於時間嘅關係，so未設計)
+            </p>
+
+            <div class="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+              <button onclick="toggleLogoGlow()"
+                class="px-5 py-2.5 rounded-2xl bg-gold-400 hover:bg-gold-300 text-pine-900 font-black text-sm border-2 border-amber-500 shadow transition active:scale-95">
+                ✨ 切換節日金光特效
+              </button>
+              <a href="BCC_聖誕交換禮物_Home_Page.html"
+                class="px-5 py-2.5 rounded-2xl bg-berry-600 hover:bg-berry-500 text-white font-black text-sm shadow transition active:scale-95">
+                🎁 返去睇禮物規則
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第二部分：大合照專區（./Image/團體大照片.jpeg） ==================== -->
+    <section id="group-photo-spotlight" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">GROUP PHOTO SECTION</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">📸 大合照專區</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2">
+          特別預留大尺寸相框展示大合照，點擊相片可放大欣賞！
+        </p>
+      </div>
+
+      <div class="festive-card rounded-3xl p-5 sm:p-8 border-2 border-pine-600/40 max-w-5xl mx-auto">
+        <!-- 大合照展示框 -->
+        <div onclick="openLightbox(document.getElementById('group-large-photo').src, '大合照展示框')"
+             title="點擊放大合照"
+             class="group relative w-full rounded-3xl overflow-hidden border-4 border-amber-300 shadow-2xl bg-cream-100 cursor-pointer">
+          <!-- 請將大合照放於 ./Image/團體大照片.jpeg（若未放會自動顯示佔位圖） -->
+          <img
+            id="group-large-photo"
+            src="./Image/團體大照片.jpeg"
+            onerror="imgPlaceholder(this, '（大合照 ./Image/團體大照片.jpeg）')"
+            alt="大合照"
+            class="w-full h-[340px] sm:h-[480px] md:h-[560px] object-cover object-center group-hover:scale-[1.02] transition duration-500"
+          />
+          <!-- 底部相片資訊條 -->
+          <div class="p-4 sm:p-5 bg-white/95 border-t-2 border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-pine-800 border border-emerald-400 text-xs font-black mr-2">
+                👥 
+              </span>
+              <span class="text-lg sm:text-xl font-black text-pine-900">專屬大合照位置</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-berry-600 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+              <span>點擊放大檢視</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 頁尾版權及提醒資訊 (FOOTER) ==================== -->
+  <footer class="border-t-2 border-amber-200 bg-white/90 py-8 px-4 text-center">
+    <p class="text-lg font-black text-berry-600 mb-1">🎄✨ Logo 特別空間 — 聖誕交換禮物 Party ✨🎄</p>
+    <p class="text-xs sm:text-sm text-pine-800 font-bold">
+      12月18日 齊齊食嘢、玩遊戲、抽「一好一壞」禮物！
+      <a href="BCC_聖誕交換禮物_Home_Page.html" class="underline text-berry-600 hover:text-berry-500 ml-1">按此返回主頁</a>
+    </p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT 互動功能程式碼 ==================== -->
+  <script>
+    // -------------------- 1. 彈出提示框控制函式 --------------------
+    let toastTimer = null;
+    function showToast(message, emoji = '🎄') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // -------------------- 2. Logo 金光特效切換 --------------------
+    let logoGlowOn = false;
+    function toggleLogoGlow() {
+      logoGlowOn = !logoGlowOn;
+      const frame = document.getElementById('logo-frame');
+      if (logoGlowOn) {
+        frame.classList.add('animate-pulse-glow', 'border-berry-500');
+        frame.classList.remove('border-amber-300');
+        showToast('已開啟 BCC Logo 節日金光特效 ✨', '🌟');
+      } else {
+        frame.classList.remove('animate-pulse-glow', 'border-berry-500');
+        frame.classList.add('border-amber-300');
+        showToast('已恢復正常 Logo 顯示', '🎄');
+      }
+    }
+
+    // -------------------- 3. 圖片燈箱放大檢視 --------------------
+    function openLightbox(src, caption) {
+      const modal = document.getElementById('lightbox-modal');
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeLightbox(event) {
+      if (event && event.target.id !== 'lightbox-modal') return;
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -------------------- 4. 亮色系飄雪動畫 --------------------
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowActive = true;
+    let snowflakes = [];
+    function resizeSnowCanvas() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSnowCanvas);
+    resizeSnowCanvas();
+    function initSnowflakes() {
+      const count = window.innerWidth < 640 ? 40 : 75;
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3.5 + 1.5,
+        speedY: Math.random() * 1.1 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.55 + 0.35
+      }));
+    }
+    initSnowflakes();
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowActive) {
+        snowflakes.forEach(flake => {
+          snowCtx.beginPath();
+          snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(125, 211, 252, ${flake.opacity})`;
+          snowCtx.fill();
+          flake.y += flake.speedY;
+          flake.x += flake.speedX;
+          if (flake.y > snowCanvas.height) {
+            flake.y = -5;
+            flake.x = Math.random() * snowCanvas.width;
+          }
+          if (flake.x > snowCanvas.width) flake.x = 0;
+          if (flake.x < 0) flake.x = snowCanvas.width;
+        });
+      }
+      requestAnimationFrame(animateSnow);
+    }
+    animateSnow();
+    function toggleSnow() {
+      snowActive = !snowActive;
+      document.getElementById('snow-label').textContent = snowActive ? '停雪' : '落雪';
+    }
+
+    // -------------------- 5. 網頁音效合成器（Jingle Bells 背景音樂） --------------------
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let melodyTimeout = null;
+    const jingleNotes = [
+      [329.63, 0.25], [329.63, 0.25], [329.63, 0.5],
+      [329.63, 0.25], [329.63, 0.25], [329.63, 0.5],
+      [329.63, 0.25], [392.00, 0.25], [261.63, 0.35], [293.66, 0.15], [329.63, 0.8],
+      [349.23, 0.25], [349.23, 0.25], [349.23, 0.35], [349.23, 0.15],
+      [349.23, 0.25], [329.63, 0.25], [329.63, 0.25], [329.63, 0.25],
+      [329.63, 0.25], [293.66, 0.25], [293.66, 0.25], [329.63, 0.25], [293.66, 0.5], [392.00, 0.5]
+    ];
+    function playJingleSequence(step = 0) {
+      if (!isPlayingMusic) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const [freq, dur] = jingleNotes[step % jingleNotes.length];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 0.95);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+      melodyTimeout = setTimeout(() => {
+        playJingleSequence(step + 1);
+      }, dur * 1000 + 40);
+    }
+    function toggleJingleMusic() {
+      isPlayingMusic = !isPlayingMusic;
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+      if (isPlayingMusic) {
+        icon.className = 'fa-solid fa-volume-high animate-bounce';
+        label.textContent = '靜音 🔇';
+        playJingleSequence(0);
+        showToast('Jingle Bells 聖誕音樂啟動！🎶', '🔔');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark';
+        label.textContent = '播聖誕歌 🎵';
+        clearTimeout(melodyTimeout);
+      }
+    }
+  </script>
+</body>
+</html>

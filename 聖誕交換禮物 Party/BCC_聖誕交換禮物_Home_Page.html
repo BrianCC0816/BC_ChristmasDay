@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<!-- 宣告呢份係 HTML5 網頁文件，語言設定為香港繁體中文 -->
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+  <!-- 設定網頁編碼為 UTF-8，確保中文字同 Emoji 唔會變亂碼 -->
+  <meta charset="UTF-8" />
+  <!-- 設定手機同電腦螢幕自適應縮放比例 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 網頁分頁標題 -->
+  <title>🎄🎁 聖誕交換禮物 Party — 「一好一壞」大作戰 🎁🎄</title>
+
+  <!-- 引入 Tailwind CSS 框架，方便快速排版同配色 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 預先連線 Google Fonts 加快字體載入速度 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 引入圓體同黑體中文字型，增加節日溫馨感 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- 引入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- 自訂 Tailwind 主題顏色同動畫設定（轉用亮色系聖誕配色） -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          // 設定預設字體為圓體加思源黑體
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          // 擴充聖誕主題專屬顏色（亮色背景配合深色高對比文字）
+          colors: {
+            cream: {
+              50: '#fffdf9',
+              100: '#fef7ec',
+              200: '#fcecd2',
+            },
+            pine: {
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#0f3d22',
+            },
+            berry: {
+              500: '#e11d48',
+              600: '#be123c',
+              700: '#9f1239',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            },
+          },
+          // 自訂動畫名稱同時間
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'wiggle': 'wiggle 1.2s ease-in-out infinite',
+          },
+          // 定義動畫關鍵影格
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-4deg)' },
+              '50%': { transform: 'rotate(4deg)' },
+            },
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 圖片載入失敗時嘅佔位函式（喺 head 定義，確保圖片 onerror 時已經可用） -->
+  <script>
+    window.imgPlaceholder = function (img, text) {
+      // 避免無限迴圈：清除 onerror 後再換成內嵌 SVG 佔位圖
+      img.onerror = null;
+      var label = text || '（圖片待補）';
+      // 移除可能造成 SVG 破損嘅特殊字元
+      label = String(label).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+          '<rect width="800" height="600" fill="#fef7ec"/>' +
+          '<rect x="20" y="20" width="760" height="560" fill="none" stroke="#fcd34d" stroke-width="4" stroke-dasharray="14 10"/>' +
+          '<text x="400" y="285" font-size="30" fill="#be123c" font-family="sans-serif" font-weight="bold" text-anchor="middle">🎁</text>' +
+          '<text x="400" y="340" font-size="24" fill="#be123c" font-family="sans-serif" font-weight="bold" text-anchor="middle">' + label + '</text>' +
+          '<text x="400" y="380" font-size="15" fill="#166534" font-family="sans-serif" text-anchor="middle">請將圖片放入 ./Image/ 資料夾</text>' +
+        '</svg>';
+      img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    };
+  </script>
+
+  <!-- 自訂 CSS 樣式區 -->
+  <style>
+    /* 設定成個網頁為溫暖亮色系漸層背景，主文字用深森林綠確保清晰易睇 */
+    body {
+      background: linear-gradient(180deg, #fffdf9 0%, #fef6ea 45%, #fff9f2 100%);
+      color: #14532d;
+      overflow-x: hidden;
+    }
+
+    /* 飄雪效果畫布固定喺畫面最上層，但唔會阻擋滑鼠點擊 */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* 頂部閃爍聖誕燈飾串容器 */
+    .light-strand {
+      display: flex;
+      justify-content: space-around;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      overflow: hidden;
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    /* 單粒聖誕燈膽外型同閃爍動畫 */
+    .light-bulb {
+      position: relative;
+      width: 12px;
+      height: 22px;
+      border-radius: 50%;
+      margin: 8px 6px 0;
+      animation-fill-mode: both;
+      animation-iteration-count: infinite;
+      animation-name: flash-1;
+      animation-duration: 1.8s;
+    }
+    /* 單數燈膽設定為聖誕紅 */
+    .light-bulb:nth-child(2n+1) {
+      background: #e11d48;
+      box-shadow: 0 4px 14px 2px rgba(225, 29, 72, 0.55);
+      animation-duration: 1.4s;
+    }
+    /* 雙數燈膽設定為金黃色 */
+    .light-bulb:nth-child(4n+2) {
+      background: #eab308;
+      box-shadow: 0 4px 14px 2px rgba(234, 179, 8, 0.6);
+      animation-name: flash-2;
+      animation-duration: 1.1s;
+    }
+    /* 第三組燈膽設定為翠綠色 */
+    .light-bulb:nth-child(3n+3) {
+      background: #16a34a;
+      box-shadow: 0 4px 14px 2px rgba(22, 163, 74, 0.55);
+      animation-name: flash-3;
+      animation-duration: 2.1s;
+    }
+    /* 燈膽頂部嘅黑色燈頭 */
+    .light-bulb::before {
+      content: "";
+      position: absolute;
+      background: #334155;
+      width: 8px;
+      height: 6px;
+      border-radius: 3px;
+      top: -4px;
+      left: 2px;
+    }
+
+    /* 燈膽閃爍關鍵影格 */
+    @keyframes flash-1 {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    @keyframes flash-2 {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    @keyframes flash-3 {
+      0%, 100% { opacity: 0.95; }
+      40% { opacity: 0.35; }
+    }
+
+    /* 亮色系磨砂白卡片樣式，配上柔和陰影同金色邊框 */
+    .festive-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid #fde68a;
+      box-shadow: 0 12px 30px -8px rgba(180, 83, 9, 0.12);
+    }
+
+    /* 自訂捲軸樣式（配合亮色主題） */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fef7ec;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #f59e0b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #be123c;
+    }
+  </style>
+</head>
+
+<!-- 網頁主體開始 -->
+<body class="antialiased selection:bg-berry-500 selection:text-white">
+
+  <!-- 飄雪背景畫布（用淺藍色雪花喺亮背景上依然睇得清楚） -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 網站右上角固定聖誕氣氛 Logo（點擊會跳轉去 BCC_Logo_特別空間.html） -->
+  <a href="BCC_Logo_特別空間.html" title="點擊進入 BCC 特別空間 ✨"
+     class="fixed top-4 right-4 z-50 group flex items-center gap-2.5 bg-white/95 hover:bg-berry-600 text-pine-900 hover:text-white px-4 py-2.5 rounded-full border-2 border-berry-500 shadow-xl transition-all duration-300 transform hover:scale-105">
+    <!-- 聖誕旋轉花環圖示 -->
+    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-berry-600 via-gold-400 to-pine-600 flex items-center justify-center text-white text-lg shadow-inner group-hover:rotate-12 transition">
+      🎄
+    </div>
+    <!-- Logo 文字標誌 -->
+    <div class="text-left leading-tight pr-1">
+      <div class="text-xs font-black tracking-wider text-berry-600 group-hover:text-gold-300">BCC XMAS</div>
+      <div class="text-[11px] font-bold text-pine-800 group-hover:text-white">特別空間 ✨</div>
+    </div>
+  </a>
+
+  <!-- 頂部閃爍聖誕燈飾串 -->
+  <ul class="light-strand" aria-hidden="true">
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb"></li><li class="light-bulb"></li><li class="light-bulb"></li>
+    <li class="light-bulb hidden sm:block"></li><li class="light-bulb hidden sm:block"></li>
+    <li class="light-bulb hidden md:block"></li><li class="light-bulb hidden md:block"></li>
+  </ul>
+
+  <!-- 右下角懸浮快捷控制列（聖誕歌、落雪開關、快速跳去圓盤抽籤） -->
+  <div class="fixed bottom-4 right-4 z-50 flex flex-col sm:flex-row gap-2">
+    <!-- 播放／暫停聖誕歌按鈕 -->
+    <button id="toggle-music-btn" onclick="toggleJingleMusic()"
+      class="flex items-center gap-2 px-4 py-3 rounded-full bg-berry-600 hover:bg-berry-500 text-white font-bold shadow-lg border-2 border-white transition transform active:scale-95 text-sm">
+      <i id="music-icon" class="fa-solid fa-volume-xmark"></i>
+      <span id="music-label">播聖誕歌 🎵</span>
+    </button>
+    <!-- 開啟／停止落雪按鈕 -->
+    <button id="toggle-snow-btn" onclick="toggleSnow()"
+      class="flex items-center gap-2 px-4 py-3 rounded-full bg-white hover:bg-cream-100 text-pine-800 font-bold shadow-lg border-2 border-pine-600 transition transform active:scale-95 text-sm">
+      <i class="fa-regular fa-snowflake text-sky-500"></i>
+      <span id="snow-label">停雪</span>
+    </button>
+    <!-- 快速跳去圓盤抽籤按鈕 -->
+    <a href="#lucky-draw"
+      class="flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-gold-400 hover:bg-gold-300 text-pine-900 font-black shadow-lg border-2 border-amber-500 transition transform active:scale-95 text-sm">
+      <span>圓盤抽籤 🎡</span>
+    </a>
+  </div>
+
+  <!-- 彈出式提示訊息框（代替傳統 alert 彈窗） -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div class="bg-white border-2 border-berry-500 text-pine-900 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+      <span id="toast-emoji" class="text-2xl">🎄</span>
+      <p id="toast-message" class="text-sm sm:text-base font-bold leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- ==================== 頂部主視覺區 (HERO SECTION) ==================== -->
+  <header class="relative pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 overflow-hidden">
+    <!-- 柔和亮色背景裝飾圖層 -->
+    <div class="absolute inset-0 z-0">
+      <!-- 主視覺背景圖片：溫馨聖誕派對燈飾與禮物（後補圖片） -->
+      <img
+        src="./Image/hero-bg.jpg"
+        onerror="imgPlaceholder(this, '（主視覺背景圖）')"
+        alt="溫馨聖誕派對燈飾與禮物"
+        class="w-full h-full object-cover opacity-15 scale-105"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-cream-50/80 via-cream-100/85 to-cream-50"></div>
+    </div>
+
+    <!-- 主視覺文字內容容器 -->
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      <!-- 頂部聖誕標籤 -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-berry-600 text-white text-xs sm:text-sm font-bold mb-6 shadow-md animate-bounce">
+        <span>🎅 HO HO HO! 聖誕局召集令</span>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-berry-600 text-white text-xs sm:text-sm font-bold mb-6 shadow-md animate-bounce">
+        <span>🎤又到聖誕！又到聖誕！🎤</span>
+      </div>
+
+      <!-- 網站大標題 -->
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-pine-900 leading-tight mb-4">
+        🎄🎁 聖誕交換禮物 Party 🎁🎄
+      </h1>
+
+      <!-- 活動副標題框 -->
+      <div class="inline-block px-6 py-2.5 rounded-2xl bg-amber-100 border-2 border-amber-400 mb-6 shadow-sm">
+        <p class="text-xl sm:text-3xl font-black text-berry-600 tracking-wide">
+          「One Good, One Bad」聖誕交換禮物活動
+        </p>
+      </div>
+
+      <!-- 活動開場白卡片 -->
+      <div class="max-w-2xl mx-auto festive-card rounded-3xl p-5 sm:p-7 mb-8 text-left sm:text-center relative">
+        <div class="absolute -top-4 -left-3 text-3xl animate-wiggle">✨</div>
+        <div class="absolute -bottom-4 -right-3 text-3xl animate-wiggle">🦌</div>
+        <p class="text-base sm:text-xl text-pine-900 font-bold leading-relaxed">
+          各位朋友仔，聖誕節又到啦～我哋會搞個<span class="text-berry-600 font-black underline decoration-amber-400 decoration-4">「一好一壞」聖誕交換禮物活動</span>，齊齊食嘢、玩遊戲、抽禮物，開心過聖誕！✨
+        </p>
+      </div>
+
+      <!-- 即時倒數計時器（距離 12月18日） -->
+      <div class="max-w-xl mx-auto mb-10">
+        <p class="text-xs sm:text-sm uppercase tracking-widest text-berry-600 font-black mb-3">
+          ⏳ 距離 12月18日 聖誕開波仲有
+        </p>
+        <div class="grid grid-cols-4 gap-2 sm:gap-4" id="countdown-grid">
+          <div class="festive-card rounded-2xl p-3 sm:p-4">
+            <div id="cd-days" class="text-2xl sm:text-4xl font-black text-berry-600">--</div>
+            <div class="text-xs font-bold text-pine-700 mt-1">日</div>
+          </div>
+          <div class="festive-card rounded-2xl p-3 sm:p-4">
+            <div id="cd-hours" class="text-2xl sm:text-4xl font-black text-pine-900">--</div>
+            <div class="text-xs font-bold text-pine-700 mt-1">小時</div>
+          </div>
+          <div class="festive-card rounded-2xl p-3 sm:p-4">
+            <div id="cd-mins" class="text-2xl sm:text-4xl font-black text-pine-900">--</div>
+            <div class="text-xs font-bold text-pine-700 mt-1">分鐘</div>
+          </div>
+          <div class="festive-card rounded-2xl p-3 sm:p-4">
+            <div id="cd-secs" class="text-2xl sm:text-4xl font-black text-amber-600">--</div>
+            <div class="text-xs font-bold text-pine-700 mt-1">秒</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主視覺快捷導覽按鈕群（已移除報名出席相關按鈕） -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <a href="#gift-rules" class="px-6 py-3.5 rounded-2xl bg-berry-600 hover:bg-berry-500 text-white font-black text-base shadow-lg transition transform hover:-translate-y-0.5">
+          🎁 禮物規則 & 靈感
+        </a>
+        <a href="#lucky-draw" class="px-6 py-3.5 rounded-2xl bg-gold-400 hover:bg-gold-300 text-pine-900 font-black text-base border-2 border-amber-500 shadow-lg transition transform hover:-translate-y-0.5">
+          🎡 圓盤抽籤機
+        </a>
+        <a href="#challenge-wheel-section" class="px-6 py-3.5 rounded-2xl bg-pine-700 hover:bg-pine-600 text-white font-black text-base shadow-lg transition transform hover:-translate-y-0.5">
+          🎯 聖誕挑戰轉盤
+        </a>
+        <a href="#wish-wall-section" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-berry-600 font-black text-base border-2 border-berry-500 shadow-lg transition transform hover:-translate-y-0.5">
+          💌 聖誕願望牆
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 網頁主要內容區塊 -->
+  <main class="max-w-6xl mx-auto px-4 space-y-16 sm:space-y-24 pb-24">
+
+    <!-- ==================== 第一部分：派對基本情報（日期、時間、地點） ==================== -->
+    <section id="event-details" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">PARTY INFO</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">🎅 派對基本情報</h2>
+      </div>
+
+      <!-- 三欄式情報卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- 日期卡片 -->
+        <div class="festive-card rounded-3xl overflow-hidden flex flex-col">
+          <div class="h-44 overflow-hidden relative">
+            <!-- 日期圖片：聖誕日曆與聖誕樹（後補圖片） -->
+            <img
+              src="./Image/聖誕日期.jpg"
+              onerror="imgPlaceholder(this, '（日期圖片）')"
+              alt="聖誕日曆與聖誕樹"
+              class="w-full h-full object-cover hover:scale-105 transition duration-500"
+            />
+            <div class="absolute top-3 left-3 bg-berry-600 text-white text-xs font-black px-3 py-1 rounded-full shadow">
+              SAVE THE DATE
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-black text-berry-600 mb-2">📅 日期</h3>
+              <p class="text-2xl font-black text-pine-900 mb-2">12月18日（暫定）</p>
+              <p class="text-sm text-pine-700 font-medium">
+                臨近聖誕正日嘅黃金檔期！大家記得預早 mark 實個期，唔好放飛機呀～
+              </p>
+            </div>
+            <!-- 下載行事曆檔案按鈕 -->
+            <button onclick="downloadICS()" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-amber-100 hover:bg-amber-300 text-pine-900 font-black text-sm border border-amber-400 transition flex items-center justify-center gap-2">
+              <i class="fa-regular fa-calendar-plus text-berry-600"></i> 加入手機日曆 (.ics)
+            </button>
+          </div>
+        </div>
+
+        <!-- 時間卡片 -->
+        <div class="festive-card rounded-3xl overflow-hidden flex flex-col">
+          <div class="h-44 overflow-hidden relative">
+            <!-- 時間圖片：聖誕派對狂歡夜晚（後補圖片） -->
+            <img
+              src="./Image/聖誕時間.jpg"
+              onerror="imgPlaceholder(this, '（時間圖片）')"
+              alt="聖誕派對狂歡夜晚"
+              class="w-full h-full object-cover hover:scale-105 transition duration-500"
+            />
+            <div class="absolute top-3 left-3 bg-gold-400 text-pine-900 text-xs font-black px-3 py-1 rounded-full shadow">
+              NIGHT PARTY
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-black text-berry-600 mb-2">🌙 時間</h3>
+              <p class="text-lg font-black text-pine-900 mb-2">夜晚（實際時間待定，會再夾）</p>
+              <p class="text-sm text-pine-800 font-medium leading-relaxed bg-amber-50 p-3 rounded-xl border border-amber-300">
+                「應該係 <span class="text-pine-900 font-black">7點去到夜晚12點</span>，都可能 <span class="text-berry-600 font-black">凌晨一兩點</span> 嘅時間 🍻」
+              </p>
+            </div>
+            <p class="mt-4 text-xs font-bold text-pine-600">
+              * 歡迎大家直落玩到凌晨一兩點！
+            </p>
+          </div>
+        </div>
+
+        <!-- 地點卡片 -->
+        <div class="festive-card rounded-3xl overflow-hidden flex flex-col">
+          <div class="h-44 overflow-hidden relative">
+            <!-- 地點圖片：Party Room 派對場地（後補圖片） -->
+            <img
+              src="./Image/聖誕Party_Room.jpg"
+              onerror="imgPlaceholder(this, '（地點圖片）')"
+              alt="Party Room 派對場地"
+              class="w-full h-full object-cover hover:scale-105 transition duration-500"
+            />
+            <div class="absolute top-3 left-3 bg-pine-700 text-white text-xs font-black px-3 py-1 rounded-full shadow">
+              PARTY ROOM
+            </div>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-black text-berry-600 mb-2">📍 地點</h3>
+              <p class="text-2xl font-black text-pine-900 mb-2">Party Room（暫定）</p>
+              <p class="text-sm text-pine-700 font-medium leading-relaxed">
+                會視乎最終出席人數再 book 場，地點稍後公布！目標搵間有得唱 K、打機、食嘢又夠大嘅正場 🎤🎮🍕
+              </p>
+            </div>
+            <div class="mt-4 flex items-center gap-2 text-xs text-berry-600 font-black">
+              <i class="fa-solid fa-users"></i> 齊人就即刻 Book 靚場！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第二部分：禮物規則 & 靈感生成器 ==================== -->
+    <section id="gift-rules" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">DOUBLE THE SURPRISE</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">🎁 禮物規則 *準備兩份！*</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+          一份令人感動，一份令人崩潰！記住兩份禮物要分開包裝，到時向搞手報備邊份係好、邊份係壞！
+        </p>
+      </div>
+
+      <!-- 好禮物 vs 壞禮物 雙欄卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- 好禮物卡片 -->
+        <div class="festive-card rounded-3xl p-6 sm:p-8 border-2 border-pine-600/40 relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row gap-5 items-center mb-5">
+            <!-- 好禮物圖片：精美聖誕好禮物（後補圖片） -->
+            <img
+              src="./Image/聖誕好禮物.jpg"
+              onerror="imgPlaceholder(this, '（好禮物圖片）')"
+              alt="精美聖誕好禮物"
+              class="w-full sm:w-36 h-36 object-cover rounded-2xl shadow-md border-2 border-pine-600/30 shrink-0"
+            />
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-pine-800 border border-emerald-400 text-xs font-black mb-2">
+                1️⃣ 天使之選・真心推薦
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-black text-pine-900">好禮物</h3>
+              <p class="text-pine-700 font-black text-lg mt-1">💰 金額：HK$150 起，無上限</p>
+              <p class="text-sm text-pine-800 mt-1 font-medium">
+                建議<span class="underline decoration-amber-400 decoration-2 font-black">實用、有聖誕感</span>，收到會真心開心想帶返屋企用嘅正嘢！
+              </p>
+            </div>
+          </div>
+
+          <!-- 好禮物靈感隨機抽籤盒 -->
+          <div class="bg-emerald-50/90 rounded-2xl p-4 border border-emerald-300">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black text-pine-800">💡 唔知買咩好？撳制抽「好禮物」靈感：</span>
+              <button onclick="spinGiftIdea('good')" class="px-3 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-white font-black text-xs transition active:scale-95">
+                🎲 轉一轉靈感
+              </button>
+            </div>
+            <div id="good-idea-box" class="p-3 rounded-xl bg-white border border-emerald-200 text-sm sm:text-base font-black text-pine-900 min-h-[3.5rem] flex items-center">
+              ✨ 聖誕限定香薰蠟燭 / 暖杯墊套裝（冬天必備又夠晒儀式感！）
+            </div>
+          </div>
+        </div>
+
+        <!-- 壞禮物卡片 -->
+        <div class="festive-card rounded-3xl p-6 sm:p-8 border-2 border-berry-500/40 relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row gap-5 items-center mb-5">
+            <!-- 壞禮物圖片：神秘伏味壞禮物（後補圖片） -->
+            <img
+              src="./Image/聖誕壞禮物.png"
+              onerror="imgPlaceholder(this, '（壞禮物圖片）')"
+              alt="神秘伏味壞禮物"
+              class="w-full sm:w-36 h-36 object-cover rounded-2xl shadow-md border-2 border-berry-500/30 shrink-0"
+            />
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-berry-700 border border-rose-300 text-xs font-black mb-2">
+                2️⃣ 魔鬼之選・全場爆笑
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-black text-pine-900">壞禮物</h3>
+              <p class="text-berry-600 font-black text-lg mt-1">💸 金額：不限，平貴都得！</p>
+              <p class="text-sm text-pine-800 mt-1 font-medium">
+                重點係<span class="underline decoration-berry-500 decoration-2 font-black">搞笑、騎呢、無厘頭、有「伏味」</span>！令抽中者眼神死就成功啦！
+              </p>
+            </div>
+          </div>
+
+          <!-- 壞禮物靈感隨機抽籤盒 -->
+          <div class="bg-rose-50/90 rounded-2xl p-4 border border-rose-300">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black text-berry-700">😈 想要超強伏味？撳制抽「壞禮物」點子：</span>
+              <button onclick="spinGiftIdea('bad')" class="px-3 py-1.5 rounded-xl bg-berry-600 hover:bg-berry-500 text-white font-black text-xs transition active:scale-95">
+                🎲 轉一轉伏嘢
+              </button>
+            </div>
+            <div id="bad-idea-box" class="p-3 rounded-xl bg-white border border-rose-200 text-sm sm:text-base font-black text-berry-700 min-h-[3.5rem] flex items-center">
+              💀 1:1 仿真巨型大蔥／鹹魚抱枕（攬住瞓覺成陣味！）
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 重要包裝規則提醒橫幅 -->
+      <div class="rounded-3xl bg-amber-100/90 border-2 border-dashed border-berry-500 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-berry-600 text-white flex items-center justify-center text-3xl shrink-0 shadow">
+          3️⃣
+        </div>
+        <div class="flex-1">
+          <h4 class="text-lg sm:text-xl font-black text-berry-700">重要包裝規則（千祈唔好撈亂！）</h4>
+          <p class="text-sm sm:text-base text-pine-900 font-bold mt-1">
+            兩份禮物請<span class="text-berry-600 font-black underline">分開包裝</span>，到時入場向搞手講返<span class="text-pine-700 font-black">邊個係「好」</span>、<span class="text-berry-600 font-black">邊個係「壞」</span>，方便我哋暗中編號同分組抽籤！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第三部分：圓盤式「一好一壞」現場抽籤機 ==================== -->
+    <section id="lucky-draw" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">WHEEL OF GIFTS</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">🎡 「一好一壞」圓盤抽籤機</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+          將抽籤機整成圓盤形式！輸入參加者名單後，轉動幸運圓盤，逐位抽出「✨ 好禮物編號」同「💣 壞禮物編號」！
+        </p>
+      </div>
+
+      <div class="festive-card rounded-3xl p-6 sm:p-8 border-2 border-amber-400">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- 左側：圓盤轉盤繪圖區 -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <!-- 圓盤頂部紅色指針箭咀 -->
+            <div class="relative flex flex-col items-center">
+              <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[28px] border-t-berry-600 z-20 -mb-3 drop-shadow"></div>
+              <!-- 抽籤圓盤 Canvas -->
+              <canvas id="gift-wheel-canvas" width="320" height="320" class="rounded-full shadow-2xl border-4 border-amber-400 bg-white max-w-full"></canvas>
+            </div>
+
+            <!-- 轉盤狀態提示字 -->
+            <div id="gift-wheel-status" class="mt-4 px-4 py-2 rounded-full bg-amber-100 border border-amber-400 text-pine-900 font-black text-sm text-center">
+              準備就緒！撳下面掣轉動圓盤抽籤 🎯
+            </div>
+
+            <!-- 圓盤操作按鈕 -->
+            <div class="flex flex-wrap justify-center gap-3 mt-4">
+              <button id="spin-gift-wheel-btn" onclick="spinGiftWheelNext()"
+                class="px-6 py-3.5 rounded-2xl bg-berry-600 hover:bg-berry-500 text-white font-black text-sm sm:text-base shadow-lg transition transform active:scale-95">
+                🎡 轉動圓盤抽下一位！
+              </button>
+              <button onclick="resetGiftWheel()"
+                class="px-4 py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-pine-900 font-black text-sm border border-amber-400 transition">
+                🔄 重設圓盤
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側：參加者名單設定 + 抽籤結果紀錄表 -->
+          <div class="lg:col-span-6 space-y-4">
+            <div>
+              <label class="block text-sm font-black text-pine-900 mb-1.5">
+                👥 參加者名單（每行一個名，修改後會自動更新圓盤）：
+              </label>
+              <textarea id="draw-names-input" rows="4" oninput="syncNamesToWheel()"
+                class="w-full rounded-2xl bg-cream-50 border-2 border-amber-300 focus:border-berry-500 focus:outline-none p-3 text-sm text-pine-900 font-bold leading-relaxed"
+                placeholder="輸入參加者名字，每行一個...">
+Brian
+Koby
+Maggie
+Sammie
+Suki
+吉吉
+健健
+咪咪
+權權
+</textarea>
+            </div>
+
+            <!-- 圓盤抽籤結果清單 -->
+            <div class="bg-cream-50 rounded-2xl p-4 border-2 border-amber-200 min-h-[220px]">
+              <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-200">
+                <h3 class="font-black text-base text-pine-900">📋 圓盤抽出結果紀錄</h3>
+                <span id="draw-progress-badge" class="text-xs px-3 py-1 rounded-full bg-pine-700 text-white font-black">
+                  已抽 0 / 6 人
+                </span>
+              </div>
+              <div id="draw-results-container" class="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                <div class="text-center py-8 text-pine-600 text-sm font-bold">
+                  撳左邊「轉動圓盤抽下一位！」開始逐個轉出禮物號碼 🎁
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第四部分：聖誕小挑戰轉盤 ==================== -->
+    <section id="challenge-wheel-section" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">PARTY MINI GAMES</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">🎯 聖誕小挑戰轉盤</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+          拆禮物唔夠刺激？轉一轉「聖誕小挑戰轉盤」，中邊格就即場完成任務，炒熱全場氣氛！🔥
+        </p>
+      </div>
+
+      <div class="festive-card rounded-3xl p-6 sm:p-8 border-2 border-pine-600/30">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- 左側：聖誕挑戰圓盤 Canvas -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <div class="relative flex flex-col items-center">
+              <!-- 頂部綠色指針箭咀 -->
+              <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[28px] border-t-pine-800 z-20 -mb-3 drop-shadow"></div>
+              <canvas id="challenge-wheel-canvas" width="320" height="320" class="rounded-full shadow-2xl border-4 border-pine-700 bg-white max-w-full"></canvas>
+            </div>
+            <button id="spin-challenge-btn" onclick="spinChallengeWheel()"
+              class="mt-5 px-8 py-4 rounded-2xl bg-gradient-to-r from-pine-700 to-pine-600 hover:from-pine-600 hover:to-pine-500 text-white font-black text-base sm:text-lg shadow-xl transition transform active:scale-95">
+              🎄 轉動聖誕小挑戰！
+            </button>
+          </div>
+
+          <!-- 右側：抽出嘅挑戰內容顯示卡 + 所有挑戰一覽 -->
+          <div class="lg:col-span-6 space-y-5">
+            <div class="p-6 rounded-3xl bg-gradient-to-br from-amber-100 to-rose-100 border-2 border-berry-500 text-center shadow-inner">
+              <span class="inline-block px-3 py-1 rounded-full bg-berry-600 text-white text-xs font-black mb-2">
+                🔥 當前抽中小挑戰
+              </span>
+              <div id="challenge-result-title" class="text-2xl sm:text-3xl font-black text-pine-900 my-2">
+                撳左邊轉盤抽取挑戰！
+              </div>
+              <p id="challenge-result-desc" class="text-sm sm:text-base font-bold text-pine-800">
+                轉盤入面藏住 8 個爆笑聖誕任務，邊個唔好彩（定好彩）要接受挑戰呢？😆
+              </p>
+            </div>
+
+            <!-- 小挑戰項目列表 -->
+            <div class="bg-cream-50 rounded-2xl p-4 border border-amber-300">
+              <h4 class="text-sm font-black text-pine-900 mb-2.5">📜 轉盤內置 8 大聖誕小挑戰：</h4>
+              <div id="challenge-list-tags" class="flex flex-wrap gap-2">
+                <!-- 由 JavaScript 自動填入標籤 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第五部分：聖誕願望牆 ==================== -->
+    <section id="wish-wall-section" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">CHRISTMAS WISH WALL</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">💌 聖誕願望牆</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+          寫低你嘅名稱同埋今年嘅聖誕願望、或者想對朋友仔講嘅祝福說話，掛上聖誕願望牆！✨
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- 左側：寫願望表單 -->
+        <div class="lg:col-span-5 festive-card rounded-3xl p-6 border-2 border-amber-400">
+          <h3 class="text-lg font-black text-berry-600 mb-4">✍️ 寫下你嘅聖誕願望</h3>
+          <form onsubmit="handleWishSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-black text-pine-900 mb-1">你嘅名稱 *</label>
+              <input type="text" id="wish-author" required placeholder="例如：小鹿斑比 / 阿儀"
+                class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border-2 border-amber-300 focus:border-berry-500 focus:outline-none text-pine-900 font-bold text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-black text-pine-900 mb-1">想留下嘅文字 / 願望 *</label>
+              <textarea id="wish-content" rows="3" required placeholder="例如：希望今年抽中實用好禮物，千祈唔好抽中磚頭！祝大家聖誕快樂！"
+                class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border-2 border-amber-300 focus:border-berry-500 focus:outline-none text-pine-900 font-medium text-sm"></textarea>
+            </div>
+            <button type="submit"
+              class="w-full py-3.5 rounded-2xl bg-gold-400 hover:bg-gold-300 text-pine-900 font-black text-sm sm:text-base border-2 border-amber-500 shadow-md transition transform active:scale-95">
+              🌟 貼上聖誕願望牆！
+            </button>
+          </form>
+        </div>
+
+        <!-- 右側：願望便利貼展示牆 -->
+        <div class="lg:col-span-7">
+          <div id="wish-wall-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 願望卡片會由 JavaScript 自動渲染出嚟 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第六部分：搞手名單（兩個人） ==================== -->
+    <section id="organizers-section" class="scroll-mt-12">
+      <div class="text-center mb-8">
+        <span class="text-berry-600 font-black text-sm tracking-wider">PARTY ORGANIZERS</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-pine-900 mt-1">👑 今次活動搞手名單</h2>
+        <p class="text-pine-700 font-medium text-sm sm:text-base mt-2">
+          有任何關於場地、夾錢、或者「好壞禮物」報備問題，隨時搵我哋兩位搞手！
+        </p>
+      </div>
+
+      <!-- 兩位搞手專屬雙欄卡片 -->
+      <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 搞手一 -->
+        <div class="festive-card rounded-3xl p-6 border-2 border-berry-500/40 flex items-center gap-5">
+          <!-- 搞手 A 相片（後補圖片：./Image/搞手Brian.jpg） -->
+          <img
+            src="./Image/搞手Brian.jpg"
+            onerror="imgPlaceholder(this, '（搞手Brian相片）')"
+            alt="搞手 A（Brian）相片"
+            class="w-20 h-20 rounded-2xl object-cover border-2 border-berry-500/40 shadow-lg shrink-0"
+          />
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-100 text-berry-700 text-xs font-black mb-1">
+              搞手 #1 
+            </span>
+            <h3 class="text-2xl font-black text-pine-900">搞手 A（Brian）</h3>
+            <p class="text-sm text-pine-700 font-medium mt-1">
+              <B>太過無聊搞咗個網站</B>
+            </p>
+          </div>
+        </div>
+
+        <!-- 搞手二 -->
+        <div class="festive-card rounded-3xl p-6 border-2 border-pine-600/40 flex items-center gap-5">
+          <!-- 搞手 B 相片（後補圖片：./Image/搞手Koby.jpg）；點擊相片會新開分頁前往 Koby 嘅 Instagram -->
+          <a href="https://www.instagram.com/k_o_b_y_13?knvt=MWwzZWt3cDNnOXdnNA=="
+             target="_blank" rel="noopener noreferrer"
+             title="點擊前往 Koby 嘅 Instagram（會新開分頁）"
+             class="block shrink-0 rounded-2xl group relative cursor-pointer">
+            <img
+              src="./Image/搞手Koby.jpg"
+              onerror="imgPlaceholder(this, '（搞手Koby相片）')"
+              alt="搞手 B（Koby）相片 — 點擊前往 Instagram"
+              class="w-20 h-20 rounded-2xl object-cover border-2 border-pine-600/40 shadow-lg transition duration-300 group-hover:scale-105 group-hover:border-berry-500 group-hover:shadow-berry-500/30"
+            />
+            <!-- 滑鼠移上時顯示嘅 Instagram 小徽章 -->
+            <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-gradient-to-tr from-berry-600 via-gold-400 to-pine-600 text-white text-xs flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition">
+              <i class="fa-brands fa-instagram"></i>
+            </span>
+          </a>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-pine-800 text-xs font-black mb-1">
+              搞手 #2 
+            </span>
+            <h3 class="text-2xl font-black text-pine-900">搞手 B（Koby）</h3>
+            <p class="text-sm text-pine-700 font-medium mt-1">
+              <B>負責俾錢!</B>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 頁尾版權及提醒資訊 (FOOTER) ==================== -->
+  <footer class="border-t-2 border-amber-200 bg-white/90 py-8 px-4 text-center">
+    <p class="text-lg font-black text-berry-600 mb-1">🎄🎁 聖誕交換禮物 Party — 「一好一壞」大作戰 🎁🎄</p>
+    <p class="text-xs sm:text-sm text-pine-800 font-bold">
+      記得準備「1份好禮物（$150+）」+「1份壞禮物（伏味濃）」分開包裝！12月18日見！✨
+    </p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT 互動功能程式碼 ==================== -->
+  <script>
+    // -------------------- 1. 彈出提示框控制函式 --------------------
+    let toastTimer = null;
+    function showToast(message, emoji = '🎄') {
+      // 取得提示框元件並更新文字同圖示
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-emoji').textContent = emoji;
+      box.classList.remove('hidden');
+      // 清除舊計時器，3.4 秒後自動隱藏提示框
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3400);
+    }
+
+    // -------------------- 2. 聖誕倒數計時器（目標 12月18日 19:00） --------------------
+    function updateCountdown() {
+      const now = new Date();
+      let targetYear = now.getFullYear();
+      let target = new Date(`${targetYear}-12-18T19:00:00+08:00`);
+      // 如果今年 12月18日 已經過咗，就自動倒數下一年
+      if (now > target && now.getMonth() === 11 && now.getDate() > 18) {
+        target = new Date(`${targetYear + 1}-12-18T19:00:00+08:00`);
+      }
+
+      const diff = target - now;
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        return;
+      }
+
+      // 計算剩餘日數、小時、分鐘同秒數
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / 1000 / 60) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      // 更新畫面顯示（不足兩位數補零）
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // -------------------- 3. 好／壞禮物靈感隨機切換器 --------------------
+    const goodGiftIdeas = [
+      "✨ 聖誕限定香薰蠟燭 / 暖杯墊套裝（冬天必備又夠晒儀式感！）",
+      "☕ 精品手沖咖啡掛耳包禮盒 + 聖誕保溫杯（返工續命神器）",
+      "🔋 磁吸無線充電寶 MagSafe（人人都用得著，永不落空！）",
+      "🧣 羊絨質感聖誕格仔頸巾 / 暖手寶（暖笠笠超貼心）",
+      "🎮 派對桌遊 / Switch 配件 / 迷你藍牙喇叭（現場即拆即玩！）",
+      "🧴 名牌護手霜 + 身體乳聖誕倒數禮盒（男女都啱用）",
+      "🍷 精緻紅酒 / 氣泡酒 + 開瓶器套裝（聖誕微醺首選）"
+    ];
+
+    const badGiftIdeas = [
+      "💀 1:1 仿真巨型大蔥／鹹魚抱枕（攬住瞓覺成陣味！）",
+      "🧱 包到成個 iPhone 盒咁靚嘅「真・紅磚頭」一舊（重量級驚喜）",
+      "📅 過期舊日曆 + 一支寫唔出墨嘅原子筆",
+      "🥬 超級市場新鮮大白菜一棵（附聖誕絲帶，今晚即刻打邊爐！）",
+      "🧦 印滿「好人一生平安」字樣嘅螢光綠長襪",
+      "🚽 迷你座廁造型咖啡杯（飲朱古力奶效果一流）",
+      "🐟 會拍尾跳動嘅電動仿真鯉魚玩具（半夜自己郁嚇死你）"
+    ];
+
+    let goodIdx = 0;
+    let badIdx = 0;
+
+    function spinGiftIdea(type) {
+      // 根據撳「好禮物」定「壞禮物」切換下一個靈感
+      if (type === 'good') {
+        goodIdx = (goodIdx + 1) % goodGiftIdeas.length;
+        const box = document.getElementById('good-idea-box');
+        box.textContent = goodGiftIdeas[goodIdx];
+      } else {
+        badIdx = (badIdx + 1) % badGiftIdeas.length;
+        const box = document.getElementById('bad-idea-box');
+        box.textContent = badGiftIdeas[badIdx];
+      }
+    }
+
+    // -------------------- 4. 圓盤式「一好一壞」現場抽籤機邏輯 --------------------
+    let wheelParticipants = [];   // 全部參加者名單
+    let drawnResults = [];        // 已經抽出結果嘅名單
+    let remainingGoodNums = [];   // 剩餘未抽出嘅好禮物編號池
+    let remainingBadNums = [];    // 剩餘未抽出嘅壞禮物編號池
+    let giftWheelAngle = 0;       // 圓盤目前旋轉角度（弧度）
+    let isGiftWheelSpinning = false;
+
+    // 圓盤扇形交替亮麗配色
+    const wheelColors = ['#be123c', '#15803d', '#eab308', '#0284c7', '#d97706', '#059669', '#e11d48', '#7c3aed'];
+
+    // 讀取文字框名單並重設抽籤池
+    function syncNamesToWheel() {
+      const raw = document.getElementById('draw-names-input').value;
+      wheelParticipants = raw.split('\n').map(s => s.trim()).filter(Boolean);
+      drawnResults = [];
+      // 產生 1 到 N 嘅好禮物同壞禮物號碼池
+      remainingGoodNums = Array.from({ length: wheelParticipants.length }, (_, i) => i + 1);
+      remainingBadNums = Array.from({ length: wheelParticipants.length }, (_, i) => i + 1);
+      giftWheelAngle = 0;
+
+      // 更新進度標籤同清空結果欄
+      document.getElementById('draw-progress-badge').textContent = `已抽 0 / ${wheelParticipants.length} 人`;
+      document.getElementById('gift-wheel-status').textContent = '準備就緒！撳下面掣轉動圓盤抽籤 🎯';
+      document.getElementById('draw-results-container').innerHTML = `
+        <div class="text-center py-8 text-pine-600 text-sm font-bold">
+          撳左邊「轉動圓盤抽下一位！」開始逐個轉出禮物號碼 🎁
+        </div>
+      `;
+      drawGiftWheelCanvas();
+    }
+
+    // 繪製「一好一壞」圓盤 Canvas
+    function drawGiftWheelCanvas() {
+      const canvas = document.getElementById('gift-wheel-canvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 計算仲未抽籤嘅參加者
+      const drawnNames = new Set(drawnResults.map(r => r.name));
+      const activeList = wheelParticipants.filter(n => !drawnNames.has(n));
+      const displayList = activeList.length > 0 ? activeList : ['全部抽完啦 🎉'];
+      const sliceAngle = (Math.PI * 2) / displayList.length;
+
+      // 逐格畫出圓盤扇形同參加者名稱
+      displayList.forEach((label, i) => {
+        const start = giftWheelAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = wheelColors[i % wheelColors.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // 寫上扇形入面嘅名字
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        const shortText = label.length > 8 ? label.slice(0, 8) + '…' : label;
+        ctx.fillText(shortText, radius - 18, 5);
+        ctx.restore();
+      });
+
+      // 畫圓盤中心裝飾圓點
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#eab308';
+      ctx.stroke();
+
+      ctx.fillStyle = '#be123c';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🎁', cx, cy);
+    }
+
+    // 轉動圓盤抽出下一位參加者同佢嘅「一好一壞」禮物編號
+    function spinGiftWheelNext() {
+      if (isGiftWheelSpinning) return;
+
+      const drawnNames = new Set(drawnResults.map(r => r.name));
+      const activeList = wheelParticipants.filter(n => !drawnNames.has(n));
+
+      if (wheelParticipants.length < 2) {
+        showToast('最少要有 2 個參加者先抽到禮物㗎！', '😅');
+        return;
+      }
+      if (activeList.length === 0) {
+        showToast('所有參加者已經全部抽完啦！撳「重設圓盤」可以再玩過 🎉', '🎊');
+        return;
+      }
+
+      isGiftWheelSpinning = true;
+      const btn = document.getElementById('spin-gift-wheel-btn');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      document.getElementById('gift-wheel-status').textContent = '🎡 圓盤高速轉動中... 邊個會係幸運兒？';
+
+      // 隨機決定旋轉總圈數同停止角度
+      const spinDuration = 2600; // 轉動 2.6 秒
+      const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
+      const startAngle = giftWheelAngle;
+      const startTime = performance.now();
+
+      function animateWheel(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+        // 使用減速曲線（easeOutCubic）令轉盤自然停低
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        giftWheelAngle = startAngle + extraSpins * easeOut;
+        drawGiftWheelCanvas();
+
+        if (progress < 1) {
+          requestAnimationFrame(animateWheel);
+        } else {
+          // 計算頂部指針（-Math.PI / 2 位置）指向邊一格參加者
+          const sliceAngle = (Math.PI * 2) / activeList.length;
+          const pointerAngle = (Math.PI * 1.5 - (giftWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const selectedIndex = Math.floor(pointerAngle / sliceAngle) % activeList.length;
+          const chosenPerson = activeList[selectedIndex];
+
+          // 從剩餘號碼池隨機抽出 1 個好禮物編號同 1 個壞禮物編號
+          const gIdx = Math.floor(Math.random() * remainingGoodNums.length);
+          const goodNum = remainingGoodNums.splice(gIdx, 1)[0];
+
+          const bIdx = Math.floor(Math.random() * remainingBadNums.length);
+          const badNum = remainingBadNums.splice(bIdx, 1)[0];
+
+          // 儲存結果並更新畫面
+          drawnResults.unshift({ name: chosenPerson, goodNum, badNum });
+          renderGiftWheelResults();
+
+          document.getElementById('gift-wheel-status').textContent =
+            `🎉 抽中【${chosenPerson}】➔ 好禮物 #${goodNum} ｜ 壞禮物 #${badNum}`;
+          showToast(`恭喜 ${chosenPerson} 抽到好禮物 #${goodNum} 同壞禮物 #${badNum}！`, '🎁');
+
+          isGiftWheelSpinning = false;
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          drawGiftWheelCanvas();
+        }
+      }
+      requestAnimationFrame(animateWheel);
+    }
+
+    // 更新右側圓盤抽籤結果清單
+    function renderGiftWheelResults() {
+      const container = document.getElementById('draw-results-container');
+      document.getElementById('draw-progress-badge').textContent =
+        `已抽 ${drawnResults.length} / ${wheelParticipants.length} 人`;
+
+      container.innerHTML = drawnResults.map(item => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white border border-amber-300 shadow-sm">
+          <div class="font-black text-pine-900 text-sm sm:text-base">
+            🎅 ${escapeHtml(item.name)}
+          </div>
+          <div class="flex items-center gap-2 text-xs font-black">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-pine-800 border border-emerald-400">
+              ✨ 好禮物 #${item.goodNum}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-berry-700 border border-rose-400">
+              💣 壞禮物 #${item.badNum}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 重設圓盤抽籤機
+    function resetGiftWheel() {
+      if (isGiftWheelSpinning) return;
+      syncNamesToWheel();
+      showToast('已重設圓盤抽籤機！可以重新開始轉盤啦 🔄', '🎡');
+    }
+
+    // -------------------- 5. 聖誕小挑戰轉盤邏輯 --------------------
+    const christmasChallenges = [
+      { short: "🦌 鹿角聖誕舞", title: "🦌 戴鹿角跳 20 秒聖誕舞", desc: "戴住發光鹿角頭箍跟住聖誕歌跳 20 秒舞，全場幫手拍片留念！" },
+      { short: "🧪 地獄特調飲", title: "🧪 飲一杯聖誕特調飲品", desc: "由左右兩邊朋友各自揀一樣現場飲品溝埋半杯，一啖飲晒！" },
+      { short: "🗣️ 全程講疊字", title: "🗣️ 未來 10 分鐘只准講疊字", desc: "例如：「食飯飯、飲水水、拆禮物物」，講錯一次要被彈額頭！" },
+      { short: "📸 伏禮深情照", title: "📸 同份壞禮物影深情合照", desc: "拎住自己抽中份「壞禮物」擺出最深情款款 Pose 影相做 Group Icon！" },
+      { short: "🎤 聖誕歌接龍", title: "🎤 清唱兩句聖誕歌", desc: "即場大聲清唱任何一首聖誕歌兩句，全場拍手伴奏！" },
+      { short: "🔄 強制交換權", title: "🔄 獲得「強制換禮特權」", desc: "幸運大獎！你可以指定同在場任何一位朋友交換佢手上份壞禮物！" },
+      { short: "📞 愛的聖誕電", title: "📞 錄 Voice 講聖誕快樂", desc: "喺家庭群組或者搵個朋友錄一段超熱情嘅「聖誕快樂呀我愛你」！" },
+      { short: "👑 豁免免死牌", title: "👑 獲得「懲罰免死金牌」", desc: "恭喜過關！今次唔使做任何懲罰，仲可以指派另一個人代你轉多一次！" }
+    ];
+
+    let challengeAngle = 0;
+    let isChallengeSpinning = false;
+    const challengeColors = ['#15803d', '#be123c', '#d97706', '#0369a1', '#166534', '#e11d48', '#ca8a04', '#4f46e5'];
+
+    // 繪製聖誕小挑戰圓盤
+    function drawChallengeWheel() {
+      const canvas = document.getElementById('challenge-wheel-canvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const sliceAngle = (Math.PI * 2) / christmasChallenges.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      christmasChallenges.forEach((item, i) => {
+        const start = challengeAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = challengeColors[i % challengeColors.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // 寫上挑戰簡稱
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        ctx.fillText(item.short, radius - 16, 5);
+        ctx.restore();
+      });
+
+      // 中心圓心圖示
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#15803d';
+      ctx.stroke();
+
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🎄', cx, cy);
+    }
+
+    // 轉動聖誕小挑戰圓盤
+    function spinChallengeWheel() {
+      if (isChallengeSpinning) return;
+      isChallengeSpinning = true;
+      const btn = document.getElementById('spin-challenge-btn');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+
+      const spinDuration = 2800;
+      const extraSpins = (6 + Math.random() * 4) * Math.PI * 2;
+      const startAngle = challengeAngle;
+      const startTime = performance.now();
+
+      function animateChallenge(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        challengeAngle = startAngle + extraSpins * easeOut;
+        drawChallengeWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animateChallenge);
+        } else {
+          // 計算指針指中邊個挑戰項目
+          const sliceAngle = (Math.PI * 2) / christmasChallenges.length;
+          const pointerAngle = (Math.PI * 1.5 - (challengeAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const idx = Math.floor(pointerAngle / sliceAngle) % christmasChallenges.length;
+          const chosen = christmasChallenges[idx];
+
+          document.getElementById('challenge-result-title').textContent = chosen.title;
+          document.getElementById('challenge-result-desc').textContent = chosen.desc;
+          showToast(`抽中挑戰：${chosen.title}！`, '🔥');
+
+          isChallengeSpinning = false;
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+        }
+      }
+      requestAnimationFrame(animateChallenge);
+    }
+
+    // 渲染所有小挑戰標籤一覽
+    function renderChallengeTags() {
+      const container = document.getElementById('challenge-list-tags');
+      container.innerHTML = christmasChallenges.map(c => `
+        <span class="px-3 py-1 rounded-full bg-white border border-amber-300 text-pine-900 text-xs font-bold shadow-sm">
+          ${c.short}
+        </span>
+      `).join('');
+    }
+
+    // -------------------- 6. 聖誕願望牆功能 --------------------
+    // 四個預設角色嘅外連網站（用嚟渲染可點擊嘅作者名）
+    const defaultWishLinks = {
+      "Thor": "https://marvel.fandom.com/wiki/Thor_Odinson_(Earth-616)",
+      "Spider-Man": "https://marvel.fandom.com/wiki/Spider-Man",
+      "Iron Man": "https://www.youtube.com/watch?v=yy98fTCa8SM",
+      "Doctor Doom": "https://www.elle.com/tw/entertainment/drama/g61722742/avengers-doctor-doom-2026-marvel/"
+    };
+
+    const defaultWishes = [
+      {
+        author: "Thor",
+        text: "以奧丁之名！舉起雷神之鎚點亮聖誕燈飾，快啲拎麥酒出嚟慶祝！🎄🍻",
+        color: "bg-amber-50 border-amber-300",
+        link: "https://marvel.fandom.com/wiki/Thor_Odinson_(Earth-616)"
+      },
+      {
+        author: "Spider-Man",
+        text: "Yo！你嘅好鄰居蜘蛛俠祝你聖誕快樂！雖然唔使我幫聖誕老人送禮物，但記得食多啲薑餅人呀！😆🎁",
+        color: "bg-rose-50 border-rose-300",
+        link: "https://marvel.fandom.com/wiki/Spider-Man"
+      },
+      {
+        author: "Iron Man",
+        text: "J.A.R.V.I.S.，開著最光嘅聖誕燈！著住紅金色裝甲嘅我，先係最型嘅聖誕老人! 🎄🙏",
+        color: "bg-emerald-50 border-emerald-300",
+        link: "https://www.youtube.com/watch?v=yy98fTCa8SM"
+      },
+      {
+        author: "Doctor Doom",
+        text: "在杜姆嘅仁慈下，今日暫時唔征服世界，恩准你哋享受呢個節日~ ✨🦌",
+        color: "bg-sky-50 border-sky-300",
+        link: "https://www.elle.com/tw/entertainment/drama/g61722742/avengers-doctor-doom-2026-marvel/"
+      }
+    ];
+
+    const wishCardColors = [
+      "bg-amber-50 border-amber-300",
+      "bg-rose-50 border-rose-300",
+      "bg-emerald-50 border-emerald-300",
+      "bg-sky-50 border-sky-300"
+    ];
+
+    let wishList = [];
+    try {
+      const savedWishes = localStorage.getItem('bcc_xmas_wishes_2026');
+      wishList = savedWishes ? JSON.parse(savedWishes) : [...defaultWishes];
+    } catch (e) {
+      wishList = [...defaultWishes];
+    }
+
+    // 渲染所有聖誕願望卡片
+    function renderWishWall() {
+      const grid = document.getElementById('wish-wall-grid');
+      grid.innerHTML = wishList.map(w => {
+        // 優先使用願望本身嘅 link；如果係四個預設角色而舊資料冇 link，就補上預設連結
+        const link = w.link || defaultWishLinks[w.author];
+        const authorInner = `🎄 ${escapeHtml(w.author)}`;
+        const authorHtml = link
+          ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 font-black text-berry-600 hover:text-berry-500 underline decoration-berry-500/40 hover:decoration-berry-500 decoration-2 underline-offset-2 transition"
+                 title="點擊新開分頁前往 ${escapeHtml(w.author)} 相關網站">
+               ${authorInner}
+               <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+             </a>`
+          : `<span>${authorInner}</span>`;
+        return `
+          <div class="p-5 rounded-2xl border-2 ${w.color} shadow-sm flex flex-col justify-between transition hover:-translate-y-1">
+            <p class="text-sm sm:text-base font-bold text-pine-900 leading-relaxed mb-3">
+              「${escapeHtml(w.text)}」
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-black/10 text-xs font-black text-berry-600">
+              ${authorHtml}
+              <span>✨ 聖誕祝福</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 提交新聖誕願望
+    function handleWishSubmit(e) {
+      e.preventDefault();
+      const author = document.getElementById('wish-author').value.trim();
+      const text = document.getElementById('wish-content').value.trim();
+      if (!author || !text) return;
+
+      const randomColor = wishCardColors[wishList.length % wishCardColors.length];
+      wishList.unshift({ author, text, color: randomColor });
+
+      try {
+        localStorage.setItem('bcc_xmas_wishes_2026', JSON.stringify(wishList));
+      } catch (err) {}
+
+      renderWishWall();
+      document.getElementById('wish-author').value = '';
+      document.getElementById('wish-content').value = '';
+      showToast(`${author} 嘅聖誕願望已經貼上願望牆啦！🌟`, '💌');
+    }
+
+    // -------------------- 7. 安全轉義 HTML 特殊字元函式 --------------------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    // -------------------- 8. 下載手機日曆檔 (.ics) --------------------
+    function downloadICS() {
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//XmasGiftExchange//HK//ZH',
+        'BEGIN:VEVENT',
+        'DTSTART:20261218T110000Z',
+        'DTEND:20261218T170000Z',
+        'SUMMARY:🎄🎁 聖誕交換禮物 Party — 「一好一壞」大作戰',
+        'DESCRIPTION:每人準備兩份禮物（分開包裝）：1️⃣ 好禮物 HK$150起 2️⃣ 壞禮物 金額不限！',
+        'LOCATION:Party Room（暫定，視人數再 book）',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Christmas_Gift_Exchange_Dec18.ics';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('已下載 12月18日 聖誕 Party 日曆檔 📅', '✨');
+    }
+
+    // -------------------- 9. 亮色系飄雪動畫（冰藍色雪花清晰可見） --------------------
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowActive = true;
+    let snowflakes = [];
+
+    function resizeSnowCanvas() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSnowCanvas);
+    resizeSnowCanvas();
+
+    function initSnowflakes() {
+      const count = window.innerWidth < 640 ? 40 : 75;
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3.5 + 1.5,
+        speedY: Math.random() * 1.1 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.55 + 0.35
+      }));
+    }
+    initSnowflakes();
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowActive) {
+        snowflakes.forEach(flake => {
+          snowCtx.beginPath();
+          snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          // 亮色背景上用柔和冰藍色雪花，令雪花清晰可見
+          snowCtx.fillStyle = `rgba(125, 211, 252, ${flake.opacity})`;
+          snowCtx.fill();
+
+          flake.y += flake.speedY;
+          flake.x += flake.speedX;
+
+          if (flake.y > snowCanvas.height) {
+            flake.y = -5;
+            flake.x = Math.random() * snowCanvas.width;
+          }
+          if (flake.x > snowCanvas.width) flake.x = 0;
+          if (flake.x < 0) flake.x = snowCanvas.width;
+        });
+      }
+      requestAnimationFrame(animateSnow);
+    }
+    animateSnow();
+
+    function toggleSnow() {
+      snowActive = !snowActive;
+      document.getElementById('snow-label').textContent = snowActive ? '停雪' : '落雪';
+    }
+
+    // -------------------- 10. 網頁音效合成器（Jingle Bells 背景音樂） --------------------
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let melodyTimeout = null;
+
+    const jingleNotes = [
+      [329.63, 0.25], [329.63, 0.25], [329.63, 0.5],
+      [329.63, 0.25], [329.63, 0.25], [329.63, 0.5],
+      [329.63, 0.25], [392.00, 0.25], [261.63, 0.35], [293.66, 0.15], [329.63, 0.8],
+      [349.23, 0.25], [349.23, 0.25], [349.23, 0.35], [349.23, 0.15],
+      [349.23, 0.25], [329.63, 0.25], [329.63, 0.25], [329.63, 0.25],
+      [329.63, 0.25], [293.66, 0.25], [293.66, 0.25], [329.63, 0.25], [293.66, 0.5], [392.00, 0.5]
+    ];
+
+    function playJingleSequence(step = 0) {
+      if (!isPlayingMusic) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const [freq, dur] = jingleNotes[step % jingleNotes.length];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 0.95);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+
+      melodyTimeout = setTimeout(() => {
+        playJingleSequence(step + 1);
+      }, dur * 1000 + 40);
+    }
+
+    function toggleJingleMusic() {
+      isPlayingMusic = !isPlayingMusic;
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+
+      if (isPlayingMusic) {
+        icon.className = 'fa-solid fa-volume-high animate-bounce';
+        label.textContent = '靜音 🔇';
+        playJingleSequence(0);
+        showToast('Jingle Bells 聖誕音樂啟動！🎶', '🔔');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark';
+        label.textContent = '播聖誕歌 🎵';
+        clearTimeout(melodyTimeout);
+      }
+    }
+
+    // -------------------- 11. 網頁載入完成後初始化所有互動元件 --------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      syncNamesToWheel();      // 初始化「一好一壞」圓盤抽籤機
+      drawChallengeWheel();    // 初始化聖誕小挑戰轉盤
+      renderChallengeTags();   // 渲染挑戰項目標籤
+      renderWishWall();        // 渲染聖誕願望牆
+    });
+  </script>
+</body>
+</html>
